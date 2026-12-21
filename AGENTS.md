@@ -18,4 +18,4 @@ and produce byte-identical results. ledger-bench compares them.
 ## Fees are fictional, US-style
 
 ACH, same-day ACH, domestic/international wire, card, instant/RTP.
-Rust only on CPU-bound hot paths (replay, settlement, risk rules); measure before moving anything to Rust.
+Rust only on CPU-bound hot paths (replay, Rust only for the event replay / projection rebuild engine (ADR 0004)); measure before moving anything to Rust.
