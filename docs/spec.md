@@ -66,7 +66,7 @@ Pipeline, per rebuild:
 4. **Reduce.** In memory, a Rust port of ledger-py's reducers, one per projection table: `customers`, `accounts`, `internal_balances`, `holds`, `daily_usage`, `transfers`, `transfer_status_history` (ledger-py spec §11.1).
    - Projections may run in parallel on rayon. That is safe because dumps are sorted by primary key.
    - Reducers read only events: no clock, randomness, id generation, time zone, calendar or fees (ADR 0002).
-   - Card beneficiaries are reduced to `card_last4`, as in Python.
+   - Card beneficiaries are copied as stored (`card_last4`, `card_fingerprint`, `card_fingerprint_key_id`). Events never hold a card number, so the engine never sees one and needs no key.
 5. **Write.** Binary `COPY FROM STDIN` into the existing `<projection>__rebuild` tables, rows in primary-key order. The `internal_balances` reducer starts from all 5 internal accounts at 0, so all 5 rows are written even with no postings.
 
 Runtime rules:
@@ -111,6 +111,7 @@ Ids match the first draft of this PR. The shared ones (`OQ-S*`) are in the ledge
 | OQ-R2 | `ReplayError(RuntimeError)`; Python drops the shadow tables. |
 | OQ-R3 | The same `COPY` column list as Python, with binary `jsonb` decoded after checking the version byte. |
 | OQ-R4 | abi3 CPython ≥ 3.12; images `linux/arm64` + `linux/amd64`; macOS arm64 for local dev. |
+| OQ-S13 (revised by the user) | Events never hold a full card number, only `card_last4` + an HMAC fingerprint + key id. The engine copies them and never handles a key. |
 | OQ-R5 | This repo's local, uncommitted `AGENTS.md` still says Rust covers "settlement, risk rules". Before committing it, change it to "Rust only in the replay engine (ADR 0004)". |
 
 **Still open:** nothing.
